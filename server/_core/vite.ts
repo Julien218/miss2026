@@ -55,7 +55,8 @@ export async function setupVite(app: Express, server: Server) {
         page = injectOGMetaIntoHTML(
           page,
           res.locals.ogMeta,
-          res.locals.pageTitle
+          res.locals.pageTitle,
+          res.locals.pageDescription
         );
       }
 
@@ -88,9 +89,19 @@ export function serveStatic(app: Express) {
     },
   }));
 
+  const indexPath = path.resolve(distPath, "index.html");
+  let indexTemplate: string | null = null;
+
   app.use("*", (req, res) => {
     if (rejectUnknownApi(req, res)) return;
     res.setHeader("Cache-Control", "no-cache");
-    res.sendFile(path.resolve(distPath, "index.html"));
+    try {
+      indexTemplate ??= fs.readFileSync(indexPath, "utf-8");
+      const page = injectOGMetaIntoHTML(indexTemplate, res.locals.ogMeta, res.locals.pageTitle, res.locals.pageDescription);
+      res.status(200).set({ "Content-Type": "text/html; charset=utf-8" }).end(page);
+    } catch (error) {
+      console.error("[SEO] index.html injection failed", error);
+      res.sendFile(indexPath);
+    }
   });
 }
