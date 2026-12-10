@@ -12,12 +12,31 @@ interface SEOHeadProps {
   noindex?: boolean;
 }
 
-const SITE = "https://missetmisterdour.be";
+// Domaine officiel = celui du canonical injecté par le serveur au premier chargement
+// (PUBLIC_BASE_URL, avec ou sans www). Les URL écrites en dur dans les pages y sont ramenées.
+const SITE = (() => {
+  if (typeof document === "undefined") return "https://missetmisterdour.be";
+  try {
+    return new URL(document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href || window.location.origin).origin;
+  } catch {
+    return window.location.origin;
+  }
+})();
 const DEFAULT_IMAGE = `${SITE}/logo/miss-mister-dour-logo-transparent.webp`;
+
+function siteUrl(value: string) {
+  try {
+    const parsed = new URL(value, SITE);
+    if (/(^|\.)missetmisterdour\.be$/.test(parsed.hostname)) return `${SITE}${parsed.pathname}${parsed.search}`;
+    return parsed.toString();
+  } catch {
+    return `${SITE}/`;
+  }
+}
 
 function absoluteUrl(value?: string) {
   if (!value) return DEFAULT_IMAGE;
-  try { return new URL(value, SITE).toString(); } catch { return DEFAULT_IMAGE; }
+  return siteUrl(value);
 }
 
 export function SEOHead({ title, description, image, url, type = "website", author, publishedTime, tags, noindex = false }: SEOHeadProps) {
@@ -25,7 +44,7 @@ export function SEOHead({ title, description, image, url, type = "website", auth
     const textarea = document.createElement("textarea");
     textarea.innerHTML = title;
     const decodedTitle = textarea.value;
-    const canonicalUrl = url || `${SITE}${window.location.pathname}`;
+    const canonicalUrl = siteUrl(url || window.location.pathname);
     const socialImage = absoluteUrl(image);
     document.title = decodedTitle;
 

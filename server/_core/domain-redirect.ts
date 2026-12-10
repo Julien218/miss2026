@@ -23,10 +23,15 @@ export function domainRedirectMiddleware(req: Request, res: Response, next: Next
     return next();
   }
 
+  // www ↔ sans www : l'autre variante du domaine officiel doit toujours rediriger,
+  // sinon elle reçoit « noindex » et Google peut garder la mauvaise variante.
+  const apex = official.replace(/^www\./, "");
+  const isDomainVariant = host !== official && (host === apex || host === `www.${apex}`);
+
   const shouldCanonicalize =
     canonicalRedirectEnabled &&
     host !== official &&
-    (host === `www.${official}` ||
+    (isDomainVariant ||
       host.endsWith(".up.railway.app") ||
       host.endsWith(".manus.space") ||
       host.endsWith(".manus.computer"));
