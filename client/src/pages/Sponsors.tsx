@@ -64,13 +64,23 @@ export default function Sponsors() {
             <h2>
               Devenez <em>partenaire.</em>
             </h2>
-            <p>Construisons une collaboration visible, locale et cohérente avec votre activité.</p>
+            <p>
+              Packs Cristal, Émeraude, Saphir et Rubis, encarts dans le programme officiel :
+              découvrez le dossier partenaires 2027 et choisissez votre niveau de visibilité.
+            </p>
             <div className="mmd-final-actions">
-              <Link href="/contact" className="mmd-final-dark-button">
-                Nous contacter <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link href="/" className="mmd-final-outline-button">
-                Retour à l'accueil
+              <a href="/partenaires-2027/index.html" className="mmd-final-dark-button">
+                Dossier partenaires 2027 <ArrowRight className="h-4 w-4" />
+              </a>
+              <a
+                href="/partenaires-2027/dossier-partenaires-mmd-2027.pdf"
+                className="mmd-final-outline-button"
+                download
+              >
+                Télécharger le PDF
+              </a>
+              <Link href="/contact" className="mmd-final-outline-button">
+                Nous contacter
               </Link>
             </div>
           </div>
